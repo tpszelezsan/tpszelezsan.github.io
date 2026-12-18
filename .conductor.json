@@ -1,0 +1,10 @@
+{
+  "base": "main",
+  "checks": ["pnpm check", "pnpm build", "pnpm format:check"],
+  "setup": ["pnpm install --frozen-lockfile --prefer-offline"],
+  "setupTimeoutMinutes": 10,
+  "checkTimeoutMinutes": 10,
+  "jobTimeoutMinutes": 40,
+  "maxConcurrent": 2,
+  "stack": false
+}
