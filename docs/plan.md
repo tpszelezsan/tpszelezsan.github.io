@@ -31,3 +31,9 @@ Briefs 2–4 run in parallel after 1 lands, because each replaces only its own s
 2. Read the report and the `diff`; check every `!` flag.
 3. `revise` until it matches `docs/design.md`.
 4. `land` on a `feat/<brief>` branch, `open_pr`, review in a browser, then merge. The merge deploys to Pages.
+
+## Status (18 Dec 2026)
+
+- Done by the orchestrator: scaffold, content (`src/data/profile.ts`), design spec, briefs, `.conductor.json`, Pages workflow. The repo is public at `tpszelezsan/tpszelezsan.github.io`, Pages builds from Actions, and the placeholder is live.
+- Next: start Claude Code in this folder so `.mcp.json` loads Conductor, then delegate brief 01; after it lands, briefs 02–04 in parallel.
+- Open for Tamas: the `review` fields in `src/data/profile.ts`.
