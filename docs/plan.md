@@ -36,4 +36,4 @@ Briefs 2–4 run in parallel after 1 lands, because each replaces only its own s
 
 - Done by the orchestrator: scaffold, content (`src/data/profile.ts`), design spec, briefs, `.conductor.json`, Pages workflow. The repo is public at `tpszelezsan/tpszelezsan.github.io`, Pages builds from Actions, and the placeholder is live.
 - Next: start Claude Code in this folder so `.mcp.json` loads Conductor, then delegate brief 01; after it lands, briefs 02–04 in parallel.
-- Open for Tamas: the `review` fields in `src/data/profile.ts`.
+- CV conflicts resolved by Tamas (19 Dec): TensorPass dates are correct (ScreamingBox Mar 2021 – Dec 2022), Finshape stays, Supercharge and INFI both correct, show github.com/sztomek, CASES role and casesdental.com link approved.

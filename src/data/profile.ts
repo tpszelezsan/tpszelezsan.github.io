@@ -1,5 +1,5 @@
 // Single source of truth for the site's content, merged from Tamas's CVs (Nov–Dec 2026).
-// Fields named `review` mark facts the CVs disagree on; Tamas resolves them, the UI never renders them.
+// Optional `review` fields mark facts still to confirm with Tamas; the UI never renders them.
 
 export type Accent =
   "tomato" | "violet" | "lime" | "sky" | "sun" | "pink" | "mint" | "orange";
@@ -122,8 +122,6 @@ export const profile = {
     school: "University of Szeged, Hungary",
     year: "2013",
   },
-  review:
-    "CV links github.com/sztomek, but the site repo lives on github.com/tpszelezsan. Pick which GitHub to show.",
 };
 
 export const experiences: Experience[] = [
@@ -271,22 +269,21 @@ export const experiences: Experience[] = [
     ],
     apps: ["banking-app"],
     accent: "sky",
-    review: "Finshape appears only in the TensorPass CV. Keep it?",
   },
   {
     id: "screamingbox",
     company: "ScreamingBox",
     location: "Remote",
     kind: "contract",
-    start: "2022-03",
-    end: "2023-12",
+    start: "2021-03",
+    end: "2022-12",
     summary:
       "Part-time contract: led a Flutter healthcare app talking to medical IoT devices over BLE.",
     roles: [
       {
         title: "Senior Flutter Engineer (contract)",
-        start: "2022-03",
-        end: "2023-12",
+        start: "2021-03",
+        end: "2022-12",
         highlights: [
           "Led development of a Flutter healthcare app handling sensitive patient data and connecting to medical IoT devices over Bluetooth Low Energy.",
           "Designed the app architecture with Riverpod and built the CI/CD pipelines.",
@@ -297,8 +294,6 @@ export const experiences: Experience[] = [
     tech: ["Flutter", "Dart", "Riverpod", "Bluetooth Low Energy", "CI/CD"],
     apps: ["health-ble"],
     accent: "mint",
-    review:
-      "Five CVs say Mar 2022 – Dec 2023; the TensorPass CV says Mar 2021 – Dec 2022. Using 2022–2023.",
   },
   {
     id: "uic-digital",
@@ -355,8 +350,6 @@ export const experiences: Experience[] = [
     tech: ["Kotlin", "Android SDK", "Image editing"],
     apps: ["kodak-editor"],
     accent: "sun",
-    review:
-      "Supercharge (Jan 2018 – Feb 2019) overlaps INFI (Feb 2018 – Feb 2019) and is missing from the base CV. Confirm both.",
   },
   {
     id: "infi",
@@ -510,8 +503,6 @@ export const apps: App[] = [
     accent: "mint",
     monogram: "c.",
     featured: true,
-    review:
-      "Confirm your role title, what can be shown publicly, and whether to link casesdental.com.",
   },
   {
     slug: "pocket-casts",
@@ -752,7 +743,7 @@ export const apps: App[] = [
     tagline: "Medical IoT devices, talking over Bluetooth.",
     experienceId: "screamingbox",
     client: "ScreamingBox",
-    period: "2022 – 2023",
+    period: "2021 – 2022",
     platforms: ["Android", "iOS"],
     role: "Lead Flutter Engineer",
     summary:
