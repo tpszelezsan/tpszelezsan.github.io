@@ -1,8 +1,142 @@
 ---
+import { profile } from "../data/profile";
+
+const socialLinks = profile.links.filter((link) => link.label !== "Email");
 ---
 
 <section id="contact" class="section">
   <div class="container">
-    <h2>Let's build something great.</h2>
+    <div class="contact-block">
+      <h2 class="contact-title">Let's build something great.</h2>
+      <p class="contact-line">I'm open to remote roles and contracts.</p>
+      <div class="contact-actions">
+        <a
+          class="btn btn--primary email-btn"
+          href={`mailto:${profile.email}`}
+          data-copy-email
+          data-email={profile.email}
+        >
+          <span data-copy-label>{profile.email}</span>
+        </a>
+        {socialLinks.map((link) => (
+          <a
+            class="btn btn--secondary"
+            href={link.url}
+            target="_blank"
+            rel="noopener"
+          >
+            {link.label}
+            <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div class="contact-meta">
+      <p>
+        <span class="meta-label">Education</span>
+        {profile.education.degree} · {profile.education.school} ·{" "}
+        {profile.education.year}
+      </p>
+      <p>
+        <span class="meta-label">Languages</span>
+        {profile.languages.join(" · ")}
+      </p>
+    </div>
   </div>
 </section>
+
+<script>
+  const emailLink =
+    document.querySelector<HTMLAnchorElement>("[data-copy-email]");
+
+  if (emailLink) {
+    const label =
+      emailLink.querySelector<HTMLElement>("[data-copy-label]") ?? emailLink;
+    const address = emailLink.dataset.email ?? label.textContent ?? "";
+    const original = label.textContent ?? address;
+    let resetTimer: number | undefined;
+
+    emailLink.addEventListener("click", async (event) => {
+      if (!navigator.clipboard) {
+        return;
+      }
+
+      event.preventDefault();
+
+      try {
+        await navigator.clipboard.writeText(address);
+        label.textContent = "Copied!";
+        if (resetTimer !== undefined) {
+          window.clearTimeout(resetTimer);
+        }
+        resetTimer = window.setTimeout(() => {
+          label.textContent = original;
+        }, 2000);
+      } catch {
+        window.location.href = emailLink.href;
+      }
+    });
+  }
+</script>
+
+<style>
+  .contact-block {
+    padding: clamp(24px, 5vw, 56px);
+    color: var(--on-accent);
+    background: var(--tomato);
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .contact-title {
+    max-width: 16ch;
+    margin-bottom: var(--space-4);
+  }
+
+  .contact-line {
+    max-width: 50ch;
+    margin-bottom: var(--space-6);
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .email-btn {
+    min-width: min(20rem, 100%);
+    padding: 16px 28px;
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    overflow-wrap: anywhere;
+  }
+
+  .contact-block :focus-visible {
+    outline-color: var(--on-accent);
+  }
+
+  .contact-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin-top: var(--space-5);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+  }
+
+  .meta-label {
+    margin-right: var(--space-2);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+</style>

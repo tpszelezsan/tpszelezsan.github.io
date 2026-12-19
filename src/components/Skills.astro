@@ -1,8 +1,173 @@
 ---
+import { skills, type Accent } from "../data/profile";
+import Chip from "./Chip.astro";
+
+const accents: Accent[] = [
+  "tomato",
+  "violet",
+  "lime",
+  "sky",
+  "sun",
+  "pink",
+  "mint",
+  "orange",
+];
+const marqueeItems = skills.flatMap((group) => group.items);
 ---
 
 <section id="skills" class="section">
   <div class="container">
-    <h2>Toolbox</h2>
+    <h2 class="skills-heading">Toolbox</h2>
+  </div>
+
+  <div class="marquee">
+    <div class="marquee-track">
+      <ul class="marquee-row">
+        {marqueeItems.map((item) => (
+          <li>
+            <Chip label={item} />
+          </li>
+        ))}
+      </ul>
+      <ul class="marquee-row" aria-hidden="true">
+        {marqueeItems.map((item) => (
+          <li>
+            <Chip label={item} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="skills-grid">
+      {skills.map((group, index) => {
+        const accent = accents[index % accents.length] ?? "tomato";
+        return (
+          <article
+            class="card skill-card"
+            style={`--accent: var(--${accent});`}
+          >
+            <h3 class="skill-name">{group.name}</h3>
+            <div class="skill-items">
+              {group.items.map((item) => (
+                <Chip label={item} />
+              ))}
+            </div>
+          </article>
+        );
+      })}
+    </div>
   </div>
 </section>
+
+<style>
+  .skills-heading {
+    margin-bottom: var(--space-5);
+  }
+
+  .marquee {
+    margin-bottom: var(--space-7);
+    padding-block: var(--space-4);
+    overflow: hidden;
+    background: var(--surface);
+    border-block: var(--border);
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 40s linear infinite;
+  }
+
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .marquee-row {
+    display: flex;
+    flex: none;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .marquee-row li {
+    flex: none;
+    margin-right: var(--space-3);
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .skills-grid {
+    columns: 3;
+    column-gap: var(--space-5);
+  }
+
+  .skill-card {
+    break-inside: avoid;
+    margin-bottom: var(--space-5);
+    padding: var(--space-5);
+  }
+
+  .skill-name {
+    display: inline-block;
+    padding: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--on-accent);
+    background: var(--accent);
+    border: var(--border);
+    border-radius: var(--radius-pill);
+  }
+
+  .skill-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  @media (max-width: 899px) {
+    .skills-grid {
+      columns: 2;
+    }
+  }
+
+  @media (max-width: 559px) {
+    .skills-grid {
+      columns: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      display: block;
+      width: auto;
+      animation: none;
+      transform: none;
+    }
+
+    .marquee-row {
+      width: 100%;
+      flex-wrap: wrap;
+      row-gap: var(--space-2);
+    }
+
+    .marquee-row[aria-hidden="true"] {
+      display: none;
+    }
+  }
+</style>
