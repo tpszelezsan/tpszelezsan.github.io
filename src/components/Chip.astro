@@ -1,0 +1,38 @@
+---
+import type { Accent } from "../data/profile";
+
+interface Props {
+  label: string;
+  accent?: Accent;
+}
+
+const { label, accent } = Astro.props;
+---
+
+<span
+  class:list={["chip", { "chip--accent": accent }]}
+  style={accent ? `--accent: var(--${accent})` : undefined}
+>
+  {label}
+</span>
+
+<style>
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink);
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius-pill);
+  }
+
+  .chip--accent {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+</style>

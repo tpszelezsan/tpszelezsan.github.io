@@ -1,16 +1,19 @@
 ---
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import Stats from "../components/Stats.astro";
+import Timeline from "../components/Timeline.astro";
+import Apps from "../components/Apps.astro";
+import Skills from "../components/Skills.astro";
+import Contact from "../components/Contact.astro";
+import { profile } from "../data/profile";
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>Astro</title>
-  </head>
-  <body>
-    <h1>Astro</h1>
-  </body>
-</html>
+<Base title={`${profile.name} — ${profile.title}`} description={profile.intro}>
+  <Hero />
+  <Stats />
+  <Timeline />
+  <Apps />
+  <Skills />
+  <Contact />
+</Base>

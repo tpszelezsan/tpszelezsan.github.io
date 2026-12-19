@@ -1,0 +1,53 @@
+---
+import { profile } from "../data/profile";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p class="footer-line">
+      © {year} {profile.name} · Built with Astro · Hosted on GitHub Pages
+    </p>
+    <a class="footer-top" href="#top">
+      Back to top ↑
+    </a>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: var(--border);
+    padding-block: var(--space-6);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .footer-line {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+  }
+
+  .footer-top {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 2.5px solid var(--tomato);
+    padding-bottom: 2px;
+  }
+
+  .footer-top:hover,
+  .footer-top:focus-visible {
+    color: var(--tomato);
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+import Base from "../layouts/Base.astro";
+import { profile } from "../data/profile";
+---
+
+<Base
+  title={`404 — Lost in the backstack · ${profile.name}`}
+  description="This page doesn't exist. You've wandered off the backstack."
+>
+  <section class="section not-found">
+    <div class="container">
+      <p class="kicker">404 — Lost in the backstack</p>
+      <h1>Lost in the backstack.</h1>
+      <p class="not-found-copy">
+        This page isn't here. Let's get you back to somewhere useful.
+      </p>
+      <a class="btn btn--primary" href="/">
+        Back home
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .not-found-copy {
+    max-width: 48ch;
+    margin-block: var(--space-4) var(--space-6);
+    color: var(--muted);
+  }
+</style>
