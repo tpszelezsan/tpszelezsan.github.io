@@ -369,6 +369,31 @@ const yearsBadge = profile.stats[0]?.value ?? "";
     .stickers {
       display: none;
     }
+
+    .role-box {
+      flex: 1 0 100%;
+      width: 100%;
+      padding: 0.06em 0.16em 0.1em;
+      font-size: max(1.92rem, 6vw);
+    }
+
+    .role-viewport {
+      height: 2.6em;
+      min-width: 0;
+    }
+
+    .role-track {
+      transform: translateY(calc(-2.6em * var(--role-index, 0)));
+    }
+
+    .role {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 2.6em;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

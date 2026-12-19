@@ -548,6 +548,11 @@ const links = app.links.map((link) => ({
 
     .hero-device {
       justify-self: center;
+      transform: rotate(2deg);
+    }
+
+    .hero-device :global(.phone) {
+      width: 200px;
     }
 
     .features-grid {
@@ -577,6 +582,10 @@ const links = app.links.map((link) => ({
   @media (max-width: 479px) {
     .stats-grid {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero-device :global(.phone) {
+      width: 160px;
     }
   }
 </style>
