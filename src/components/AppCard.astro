@@ -1,5 +1,6 @@
 ---
 import type { App } from "../data/profile";
+import AppIcon from "./AppIcon.astro";
 import Chip from "./Chip.astro";
 import DeviceMockup from "./DeviceMockup.astro";
 
@@ -9,6 +10,10 @@ interface Props {
 }
 
 const { app, variant } = Astro.props;
+
+const phoneScreenshot = app.screenshots?.find(
+  (shot) => shot.device === "phone",
+);
 ---
 
 <a
@@ -32,14 +37,17 @@ const { app, variant } = Astro.props;
         <span class="explore">Explore →</span>
       </div>
       <div class="featured-device">
-        <DeviceMockup accent={app.accent} monogram={app.monogram} size="sm" />
+        <DeviceMockup
+          accent={app.accent}
+          monogram={app.monogram}
+          size="sm"
+          screenshot={phoneScreenshot}
+        />
       </div>
     </>
   ) : (
     <>
-      <span class="badge" aria-hidden="true">
-        {app.monogram}
-      </span>
+      <AppIcon app={app} size={52} />
       <h3 class="name">{app.name}</h3>
       <p class="tagline">{app.tagline}</p>
       {app.client && <p class="client">{app.client}</p>}
@@ -170,23 +178,8 @@ const { app, variant } = Astro.props;
     transform: rotate(4deg);
   }
 
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 52px;
-    height: 52px;
+  .app-card--compact :global(.app-icon) {
     margin-bottom: var(--space-2);
-    padding-inline: 10px;
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 1.15rem;
-    line-height: 1;
-    letter-spacing: -0.02em;
-    color: var(--on-accent);
-    background: var(--accent);
-    border: var(--border);
-    border-radius: var(--radius-sm);
   }
 
   .client {

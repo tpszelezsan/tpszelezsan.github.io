@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import AppIcon from "../../components/AppIcon.astro";
 import Chip from "../../components/Chip.astro";
 import DeviceMockup from "../../components/DeviceMockup.astro";
 import { apps, experiences, profile } from "../../data/profile";
@@ -41,6 +42,13 @@ const links = app.links.map((link) => ({
   ...link,
   external: /^https?:\/\//.test(link.url),
 }));
+
+const screenshots = app.screenshots ?? [];
+const phoneScreenshots = screenshots.filter((shot) => shot.device === "phone");
+const tvScreenshots = screenshots.filter((shot) => shot.device === "tv");
+const hasScreenshots = screenshots.length > 0;
+const heroScreenshot = phoneScreenshots[0];
+const lightboxScreenshot = phoneScreenshots[0] ?? tvScreenshots[0];
 ---
 
 <Base title={title} description={app.summary} accent={accentHex[app.accent]}>
@@ -52,9 +60,17 @@ const links = app.links.map((link) => ({
         </a>
         <div class="hero-grid">
           <div class="hero-copy">
+            <div class="hero-icon">
+              <AppIcon app={app} size={72} />
+            </div>
             <h1>{app.name}</h1>
             <p class="hero-tagline">{app.tagline}</p>
-            {meta && <p class="hero-meta">{meta}</p>}
+            <div class="hero-meta-row">
+              {meta && <p class="hero-meta">{meta}</p>}
+              {app.availability && (
+                <span class="availability-pill">{app.availability}</span>
+              )}
+            </div>
             <ul class="hero-chips" aria-label="Platforms">
               {app.platforms.map((platform) => (
                 <li>
@@ -68,6 +84,7 @@ const links = app.links.map((link) => ({
               accent={app.accent}
               monogram={app.monogram}
               size="lg"
+              screenshot={heroScreenshot}
             />
           </div>
         </div>
@@ -80,6 +97,65 @@ const links = app.links.map((link) => ({
         <p class="lead">{app.summary}</p>
         {app.context && <p class="context">{app.context}</p>}
       </section>
+
+      {hasScreenshots && (
+        <section
+          class="detail-section screens-section"
+          aria-labelledby="screens-heading"
+        >
+          <h2 id="screens-heading">Screens</h2>
+          {phoneScreenshots.length > 0 && (
+            <div
+              class="screens-strip"
+              tabindex="0"
+              role="region"
+              aria-label={`${app.name} phone screenshots`}
+            >
+              {phoneScreenshots.map((shot) => (
+                <a
+                  class="screen-frame screen-frame--phone"
+                  href={shot.src}
+                  data-lightbox
+                  data-device="phone"
+                >
+                  <img
+                    src={shot.src}
+                    alt={shot.alt}
+                    width={360}
+                    height={780}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+              ))}
+            </div>
+          )}
+          {tvScreenshots.length > 0 && (
+            <div class="tv-screens">
+              <h3>On the big screen</h3>
+              <div class="tv-grid">
+                {tvScreenshots.map((shot) => (
+                  <a
+                    class="screen-frame screen-frame--tv"
+                    href={shot.src}
+                    data-lightbox
+                    data-device="tv"
+                  >
+                    <img
+                      src={shot.src}
+                      alt={shot.alt}
+                      width={1280}
+                      height={720}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       {app.built.length > 0 && (
         <section class="detail-section">
@@ -193,8 +269,185 @@ const links = app.links.map((link) => ({
         <span class="app-nav-name">{next.name}</span>
       </a>
     </nav>
+
+    {lightboxScreenshot && (
+      <dialog
+        class="lightbox"
+        data-lightbox-dialog
+        aria-label={`${app.name} screenshot viewer`}
+      >
+        <div class="lightbox-inner" data-lightbox-backdrop>
+          <button
+            class="lightbox-button lightbox-close"
+            type="button"
+            data-lightbox-close
+            aria-label="Close screenshot viewer"
+          >
+            <span aria-hidden="true">✕</span>
+          </button>
+          <div class="lightbox-stage">
+            <button
+              class="lightbox-button"
+              type="button"
+              data-lightbox-prev
+              aria-label="Previous screenshot"
+            >
+              <span aria-hidden="true">←</span>
+            </button>
+            <figure class="lightbox-figure">
+              <img
+                class="lightbox-image"
+                data-lightbox-image
+                src={lightboxScreenshot.src}
+                alt={lightboxScreenshot.alt}
+                width={lightboxScreenshot.device === "phone" ? 360 : 1280}
+                height={lightboxScreenshot.device === "phone" ? 780 : 720}
+                decoding="async"
+              />
+              <figcaption class="lightbox-caption" data-lightbox-caption>
+                {lightboxScreenshot.alt}
+              </figcaption>
+            </figure>
+            <button
+              class="lightbox-button"
+              type="button"
+              data-lightbox-next
+              aria-label="Next screenshot"
+            >
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </dialog>
+    )}
   </article>
 </Base>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>(
+    "[data-lightbox-dialog]",
+  );
+
+  if (dialog) {
+    const links = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>("[data-lightbox]"),
+    );
+    const image = dialog.querySelector<HTMLImageElement>(
+      "[data-lightbox-image]",
+    );
+    const caption = dialog.querySelector<HTMLElement>(
+      "[data-lightbox-caption]",
+    );
+    const closeButton = dialog.querySelector<HTMLButtonElement>(
+      "[data-lightbox-close]",
+    );
+    const prevButton = dialog.querySelector<HTMLButtonElement>(
+      "[data-lightbox-prev]",
+    );
+    const nextButton = dialog.querySelector<HTMLButtonElement>(
+      "[data-lightbox-next]",
+    );
+    const backdrop = dialog.querySelector<HTMLElement>(
+      "[data-lightbox-backdrop]",
+    );
+
+    let currentIndex = 0;
+    let trigger: HTMLAnchorElement | null = null;
+
+    const show = (index: number) => {
+      const link = links[index];
+
+      if (!link) {
+        return;
+      }
+
+      currentIndex = index;
+      const source = link.querySelector<HTMLImageElement>("img");
+      const alt = source?.alt ?? "";
+
+      if (image) {
+        image.src = link.href;
+        image.alt = alt;
+        const width = source?.getAttribute("width");
+        const height = source?.getAttribute("height");
+
+        if (width) {
+          image.setAttribute("width", width);
+        }
+
+        if (height) {
+          image.setAttribute("height", height);
+        }
+      }
+
+      if (caption) {
+        caption.textContent = alt;
+      }
+    };
+
+    const step = (delta: number) => {
+      if (links.length === 0) {
+        return;
+      }
+
+      show((currentIndex + delta + links.length) % links.length);
+    };
+
+    const close = () => {
+      if (dialog.open) {
+        dialog.close();
+      }
+    };
+
+    links.forEach((link, index) => {
+      link.addEventListener("click", (event) => {
+        if (
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey ||
+          event.button !== 0
+        ) {
+          return;
+        }
+
+        event.preventDefault();
+        trigger = link;
+        show(index);
+        dialog.showModal();
+        closeButton?.focus();
+      });
+    });
+
+    prevButton?.addEventListener("click", () => step(-1));
+    nextButton?.addEventListener("click", () => step(1));
+    closeButton?.addEventListener("click", close);
+
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        step(-1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        step(1);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+      }
+    });
+
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog || event.target === backdrop) {
+        close();
+      }
+    });
+
+    dialog.addEventListener("close", () => {
+      trigger?.focus();
+      trigger = null;
+    });
+  }
+</script>
 
 <style>
   .app-hero {
@@ -232,6 +485,11 @@ const links = app.links.map((link) => ({
     min-width: 0;
   }
 
+  .hero-icon {
+    display: flex;
+    margin-bottom: var(--space-4);
+  }
+
   .hero-copy h1 {
     margin-bottom: var(--space-4);
   }
@@ -243,15 +501,38 @@ const links = app.links.map((link) => ({
     line-height: 1.4;
   }
 
+  .hero-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-4);
+  }
+
   .hero-meta {
     max-width: 60ch;
-    margin-top: var(--space-4);
     font-family: var(--font-mono);
     font-size: 13px;
     line-height: 1.5;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--on-accent);
+  }
+
+  .availability-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius-pill);
+    box-shadow: 3px 3px 0 var(--line);
   }
 
   .hero-chips {
@@ -289,6 +570,73 @@ const links = app.links.map((link) => ({
     max-width: 68ch;
     margin-top: var(--space-4);
     color: var(--muted);
+  }
+
+  .screens-strip {
+    display: flex;
+    gap: var(--space-4);
+    min-width: 0;
+    max-width: 100%;
+    padding: 8px 12px var(--space-4) 8px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .screens-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .screen-frame {
+    display: block;
+    flex: none;
+    overflow: hidden;
+    background: var(--surface);
+    border: var(--border);
+    box-shadow: var(--shadow);
+    scroll-snap-align: start;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .screen-frame:hover,
+  .screen-frame:focus-visible {
+    transform: translate(-3px, -3px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .screen-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .screen-frame--phone {
+    width: 220px;
+    aspect-ratio: 9 / 19.5;
+    border-radius: 22px;
+  }
+
+  .screen-frame--tv {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+  }
+
+  .tv-screens {
+    margin-top: var(--space-6);
+  }
+
+  .tv-screens h3 {
+    margin-bottom: var(--space-4);
+  }
+
+  .tv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
   }
 
   .built-list {
@@ -540,6 +888,123 @@ const links = app.links.map((link) => ({
     overflow-wrap: break-word;
   }
 
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: var(--space-4);
+    overflow: auto;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+  }
+
+  .lightbox[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lightbox::backdrop {
+    background: rgb(0 0 0 / 0.72);
+  }
+
+  .lightbox-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .lightbox-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    width: 100%;
+    max-width: 920px;
+    min-width: 0;
+    max-height: 100%;
+  }
+
+  .lightbox-figure {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .lightbox-image {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(100%, 720px);
+    max-height: 68vh;
+    object-fit: contain;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .lightbox-caption {
+    max-width: 100%;
+    padding: 4px 12px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    text-align: center;
+    color: var(--ink);
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius-pill);
+    overflow-wrap: break-word;
+  }
+
+  .lightbox-button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    line-height: 1;
+    color: var(--ink);
+    background: var(--surface);
+    border: var(--border);
+    border-radius: 50%;
+    box-shadow: 3px 3px 0 var(--line);
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .lightbox-button:hover,
+  .lightbox-button:focus-visible {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--line);
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+  }
+
   @media (max-width: 899px) {
     .hero-grid {
       grid-template-columns: minmax(0, 1fr);
@@ -569,6 +1034,10 @@ const links = app.links.map((link) => ({
       grid-template-columns: minmax(0, 1fr);
     }
 
+    .tv-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .app-nav {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -586,6 +1055,15 @@ const links = app.links.map((link) => ({
 
     .hero-device :global(.phone) {
       width: 160px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screen-frame:hover,
+    .screen-frame:focus-visible,
+    .lightbox-button:hover,
+    .lightbox-button:focus-visible {
+      transform: none;
     }
   }
 </style>

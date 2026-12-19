@@ -6,5 +6,6 @@ Two visual fixes found in screenshot review. Change nothing else.
 2. `src/pages/apps/[slug].astro`: below 900px the large DeviceMockup in the hero is nearly full width and pushes the content far down. Cap it at 200px wide below 900px (160px below 480px), centred, with less rotation (2deg).
 
 ## Acceptance
+
 - `pnpm check`, `pnpm build`, `pnpm format:check` pass.
 - No horizontal scroll at 375px. Desktop (1280px) looks unchanged.

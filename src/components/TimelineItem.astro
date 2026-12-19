@@ -1,4 +1,5 @@
 ---
+import AppIcon from "./AppIcon.astro";
 import Chip from "./Chip.astro";
 import { formatDuration, formatRange, kindLabel } from "../lib/dates";
 import type { App, Experience } from "../data/profile";
@@ -11,7 +12,7 @@ interface Props {
 
 const { experience, apps, showYear } = Astro.props;
 
-const startYear = experience.start.slice(0, 4);
+const endYear = experience.end.slice(0, 4);
 const headingId = `${experience.id}-heading`;
 const detailsId = `${experience.id}-details`;
 ---
@@ -24,7 +25,7 @@ const detailsId = `${experience.id}-details`;
   style={`--accent: var(--${experience.accent})`}
 >
   <div class="rail" aria-hidden="true">
-    {showYear && <span class="year">{startYear}</span>}
+    {showYear && <span class="year">{endYear}</span>}
     <span class="node"></span>
   </div>
 
@@ -110,7 +111,7 @@ const detailsId = `${experience.id}-details`;
                       href={`/apps/${app.slug}/`}
                       style={`--accent: var(--${app.accent})`}
                     >
-                      <span class="app-swatch" aria-hidden="true" />
+                      <AppIcon app={app} size={32} />
                       <span class="app-text">
                         <span class="app-name">{app.name}</span>
                         <span class="app-tagline">{app.tagline}</span>
@@ -464,16 +465,6 @@ const detailsId = `${experience.id}-details`;
   .app-card:focus-visible {
     transform: translate(-3px, -3px);
     box-shadow: var(--shadow-hover);
-  }
-
-  .app-swatch {
-    flex: none;
-    width: 28px;
-    height: 28px;
-    margin-top: 2px;
-    background: var(--accent);
-    border: var(--border);
-    border-radius: 8px;
   }
 
   .app-text {

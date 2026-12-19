@@ -26,13 +26,13 @@ const filters: { label: string; value: "all" | ExperienceKind }[] = [
 
 const items = experiences.map((experience, index) => {
   const previous = experiences[index - 1];
-  const startYear = experience.start.slice(0, 4);
-  const previousYear = previous ? previous.start.slice(0, 4) : null;
+  const endYear = experience.end.slice(0, 4);
+  const previousEndYear = previous ? previous.end.slice(0, 4) : null;
 
   return {
     experience,
     apps: resolveApps(experience),
-    showYear: startYear !== previousYear,
+    showYear: endYear !== previousEndYear,
   };
 });
 ---

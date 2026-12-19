@@ -1,13 +1,16 @@
 ---
-import type { Accent } from "../data/profile";
+import type { Accent, Screenshot } from "../data/profile";
 
 interface Props {
   accent: Accent;
   monogram: string;
   size?: "sm" | "lg";
+  screenshot?: Screenshot;
 }
 
-const { accent, monogram, size = "sm" } = Astro.props;
+const { accent, monogram, size = "sm", screenshot } = Astro.props;
+
+const phoneScreenshot = screenshot?.device === "phone" ? screenshot : undefined;
 
 const monogramLength = Array.from(monogram.trim()).length;
 const monogramClass =
@@ -19,19 +22,32 @@ const monogramClass =
 ---
 
 <div
-  class:list={["phone", `phone--${size}`]}
+  class:list={["phone", `phone--${size}`, { "store-card": phoneScreenshot }]}
   style={`--accent: var(--${accent})`}
   aria-hidden="true"
 >
-  <span class="island"></span>
-  <div class="screen">
-    <span class:list={["monogram", monogramClass]}>{monogram}</span>
-    <div class="bars">
-      <span class="bar bar--1"></span>
-      <span class="bar bar--2"></span>
-      <span class="bar bar--3"></span>
-    </div>
-  </div>
+  {phoneScreenshot ? (
+    <img
+      class="store-shot"
+      src={phoneScreenshot.src}
+      alt={phoneScreenshot.alt}
+      width={360}
+      height={780}
+      decoding="async"
+    />
+  ) : (
+    <>
+      <span class="island"></span>
+      <div class="screen">
+        <span class:list={["monogram", monogramClass]}>{monogram}</span>
+        <div class="bars">
+          <span class="bar bar--1"></span>
+          <span class="bar bar--2"></span>
+          <span class="bar bar--3"></span>
+        </div>
+      </div>
+    </>
+  )}
 </div>
 
 <style>
@@ -58,6 +74,26 @@ const monogramClass =
     width: 260px;
   }
 
+  .store-card {
+    display: block;
+    aspect-ratio: 9 / 19.5;
+    padding: 0;
+    overflow: hidden;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .store-shot {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
   .island {
     position: absolute;
     top: 9%;
@@ -72,6 +108,7 @@ const monogramClass =
   }
 
   .screen {
+    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;
