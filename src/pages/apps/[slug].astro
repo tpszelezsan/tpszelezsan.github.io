@@ -1,0 +1,582 @@
+---
+import Base from "../../layouts/Base.astro";
+import Chip from "../../components/Chip.astro";
+import DeviceMockup from "../../components/DeviceMockup.astro";
+import { apps, experiences, profile } from "../../data/profile";
+import type { Accent, App, Experience } from "../../data/profile";
+import { accentHex } from "../../lib/accents";
+import { formatDuration, formatRange } from "../../lib/dates";
+
+interface Props {
+  app: App;
+  prev: App;
+  next: App;
+  experience: Experience | null;
+}
+
+export function getStaticPaths() {
+  return apps.map((app, index) => {
+    const prev = apps[(index - 1 + apps.length) % apps.length] ?? app;
+    const next = apps[(index + 1) % apps.length] ?? app;
+    const experience =
+      (app.experienceId
+        ? experiences.find((item) => item.id === app.experienceId)
+        : undefined) ?? null;
+
+    return {
+      params: { slug: app.slug },
+      props: { app, prev, next, experience },
+    };
+  });
+}
+
+const { app, prev, next, experience } = Astro.props;
+
+const title = `${app.name} — ${profile.name}`;
+const meta = [app.role, app.period, app.client, app.status]
+  .filter((part): part is string => Boolean(part))
+  .join(" · ");
+const statAccents: Accent[] = ["tomato", "sun", "sky", "mint"];
+const links = app.links.map((link) => ({
+  ...link,
+  external: /^https?:\/\//.test(link.url),
+}));
+---
+
+<Base title={title} description={app.summary} accent={accentHex[app.accent]}>
+  <article class="app-page" style={`--accent: var(--${app.accent})`}>
+    <header class="app-hero">
+      <div class="container">
+        <a class="back-link" href="/#apps">
+          ← All apps
+        </a>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1>{app.name}</h1>
+            <p class="hero-tagline">{app.tagline}</p>
+            {meta && <p class="hero-meta">{meta}</p>}
+            <ul class="hero-chips" aria-label="Platforms">
+              {app.platforms.map((platform) => (
+                <li>
+                  <Chip label={platform} />
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="hero-device">
+            <DeviceMockup
+              accent={app.accent}
+              monogram={app.monogram}
+              size="lg"
+            />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container detail">
+      <section class="detail-section">
+        <h2>The story</h2>
+        <p class="lead">{app.summary}</p>
+        {app.context && <p class="context">{app.context}</p>}
+      </section>
+
+      {app.built.length > 0 && (
+        <section class="detail-section">
+          <h2>What I built</h2>
+          <ol class="built-list">
+            {app.built.map((item) => (
+              <li>
+                <span class="built-text">{item}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {app.features.length > 0 && (
+        <section class="detail-section">
+          <h2>Highlights</h2>
+          <div class="features-grid">
+            {app.features.map((feature) => (
+              <article class="feature-card">
+                <h3>{feature.title}</h3>
+                <p>{feature.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {app.stats.length > 0 && (
+        <section class="detail-section">
+          <h2>By the numbers</h2>
+          <div class="stats-grid">
+            {app.stats.map((stat, index) => (
+              <div
+                class="stat-tile"
+                style={`--accent: var(--${statAccents[index % statAccents.length] ?? "tomato"})`}
+              >
+                <span class="stat-value">{stat.value}</span>
+                <span class="stat-label">{stat.label}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {app.tech.length > 0 && (
+        <section class="detail-section">
+          <h2>Stack</h2>
+          <ul class="chip-list">
+            {app.tech.map((item) => (
+              <li>
+                <Chip label={item} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {links.length > 0 && (
+        <section class="detail-section">
+          <h2>Links</h2>
+          <ul class="links-list">
+            {links.map((link) => (
+              <li>
+                <a
+                  class="btn"
+                  href={link.url}
+                  target={link.external ? "_blank" : undefined}
+                  rel={link.external ? "noopener" : undefined}
+                >
+                  {link.label}
+                  {link.external && <span aria-hidden="true">↗</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {experience && (
+        <section class="detail-section">
+          <h2>Part of</h2>
+          <a
+            class="part-of-card"
+            href={`/#${experience.id}`}
+            style={`--accent: var(--${experience.accent})`}
+          >
+            <span class="part-of-swatch" aria-hidden="true"></span>
+            <span class="part-of-copy">
+              <span class="part-of-company">{experience.company}</span>
+              <span class="part-of-dates">
+                {formatRange(experience.start, experience.end)} ·{" "}
+                {formatDuration(experience.start, experience.end)}
+              </span>
+            </span>
+            <span class="part-of-arrow" aria-hidden="true">
+              →
+            </span>
+          </a>
+        </section>
+      )}
+    </div>
+
+    <nav class="container app-nav" aria-label="More apps">
+      <a class="app-nav-link app-nav-link--prev" href={`/apps/${prev.slug}/`}>
+        <span class="app-nav-label">← Previous</span>
+        <span class="app-nav-name">{prev.name}</span>
+      </a>
+      <a class="app-nav-link app-nav-link--next" href={`/apps/${next.slug}/`}>
+        <span class="app-nav-label">Next →</span>
+        <span class="app-nav-name">{next.name}</span>
+      </a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .app-hero {
+    padding-block: var(--space-7);
+    color: var(--on-accent);
+    background: var(--accent);
+    border-bottom: 2.5px solid var(--line);
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: var(--space-5);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--on-accent);
+    border-bottom: 2.5px solid currentColor;
+  }
+
+  .back-link:focus-visible {
+    outline-color: var(--on-accent);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .hero-copy {
+    min-width: 0;
+  }
+
+  .hero-copy h1 {
+    margin-bottom: var(--space-4);
+  }
+
+  .hero-tagline {
+    max-width: 40ch;
+    font-size: clamp(1.15rem, 2vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .hero-meta {
+    max-width: 60ch;
+    margin-top: var(--space-4);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--on-accent);
+  }
+
+  .hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hero-device {
+    justify-self: center;
+    transform: rotate(4deg);
+  }
+
+  .detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+    padding-block: var(--space-7);
+  }
+
+  .detail-section h2 {
+    margin-bottom: var(--space-4);
+  }
+
+  .lead {
+    max-width: 62ch;
+    font-size: clamp(1.2rem, 2vw, 1.5rem);
+    line-height: 1.45;
+  }
+
+  .context {
+    max-width: 68ch;
+    margin-top: var(--space-4);
+    color: var(--muted);
+  }
+
+  .built-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: built;
+  }
+
+  .built-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-4);
+    counter-increment: built;
+  }
+
+  .built-list li::before {
+    content: counter(built);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 52px;
+    padding: 6px 12px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    color: var(--on-accent);
+    background: var(--accent);
+    border: var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: 3px 3px 0 var(--line);
+  }
+
+  .built-text {
+    padding-top: 2px;
+    min-width: 0;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .feature-card {
+    min-width: 0;
+    padding: var(--space-5);
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .feature-card h3 {
+    margin-bottom: var(--space-2);
+  }
+
+  .feature-card p {
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .stat-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-5);
+    color: var(--on-accent);
+    background: var(--accent);
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: transform 160ms ease;
+  }
+
+  .stat-tile:nth-child(4n + 1) {
+    transform: rotate(-1.5deg);
+  }
+
+  .stat-tile:nth-child(4n + 2) {
+    transform: rotate(1deg);
+  }
+
+  .stat-tile:nth-child(4n + 3) {
+    transform: rotate(-1deg);
+  }
+
+  .stat-tile:nth-child(4n + 4) {
+    transform: rotate(1.5deg);
+  }
+
+  .stat-tile:hover {
+    transform: rotate(0deg);
+  }
+
+  .stat-value {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.6rem, 5vw, 4rem);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    overflow-wrap: break-word;
+  }
+
+  .stat-label {
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .chip-list,
+  .links-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .links-list {
+    gap: var(--space-3);
+  }
+
+  .part-of-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: 640px;
+    padding: var(--space-5);
+    color: var(--ink);
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    text-decoration: none;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .part-of-card:hover,
+  .part-of-card:focus-visible {
+    transform: translate(-3px, -3px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .part-of-swatch {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    background: var(--accent);
+    border: var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .part-of-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .part-of-company {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.2rem, 2vw, 1.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .part-of-dates {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .part-of-arrow {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  .app-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+    padding-bottom: var(--space-8);
+  }
+
+  .app-nav-link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    padding: var(--space-5);
+    color: var(--ink);
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    text-decoration: none;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .app-nav-link:hover,
+  .app-nav-link:focus-visible {
+    transform: translate(-3px, -3px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .app-nav-link--next {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .app-nav-label {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .app-nav-name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    overflow-wrap: break-word;
+  }
+
+  @media (max-width: 899px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-5);
+    }
+
+    .hero-device {
+      justify-self: center;
+    }
+
+    .features-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 559px) {
+    .features-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .app-nav {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .app-nav-link--next {
+      align-items: flex-start;
+      text-align: left;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .stats-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

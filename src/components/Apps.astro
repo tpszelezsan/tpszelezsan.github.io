@@ -1,8 +1,75 @@
 ---
+import { apps } from "../data/profile";
+import AppCard from "./AppCard.astro";
+
+const featured = apps.filter((app) => app.featured);
+const rest = apps.filter((app) => !app.featured);
 ---
 
-<section id="apps" class="section">
+<section id="apps" class="section" aria-labelledby="apps-heading">
   <div class="container">
-    <h2>Things I've built</h2>
+    <header class="apps-head">
+      <p class="kicker">Apps · products · platforms</p>
+      <h2 id="apps-heading">Things I've built</h2>
+    </header>
+
+    {featured.length > 0 && (
+      <div class="featured-grid">
+        {featured.map((app) => (
+          <AppCard app={app} variant="featured" />
+        ))}
+      </div>
+    )}
+
+    {rest.length > 0 && (
+      <div class="compact-grid">
+        {rest.map((app) => (
+          <AppCard app={app} variant="compact" />
+        ))}
+      </div>
+    )}
   </div>
 </section>
+
+<style>
+  .apps-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+  }
+
+  .featured-grid,
+  .compact-grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .featured-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .compact-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .featured-grid + .compact-grid {
+    margin-top: var(--space-6);
+  }
+
+  @media (max-width: 899px) {
+    .featured-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .compact-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 559px) {
+    .compact-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

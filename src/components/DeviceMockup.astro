@@ -1,0 +1,139 @@
+---
+import type { Accent } from "../data/profile";
+
+interface Props {
+  accent: Accent;
+  monogram: string;
+  size?: "sm" | "lg";
+}
+
+const { accent, monogram, size = "sm" } = Astro.props;
+
+const monogramLength = Array.from(monogram.trim()).length;
+const monogramClass =
+  monogramLength <= 1
+    ? "monogram--1"
+    : monogramLength === 2
+      ? "monogram--2"
+      : "monogram--3";
+---
+
+<div
+  class:list={["phone", `phone--${size}`]}
+  style={`--accent: var(--${accent})`}
+  aria-hidden="true"
+>
+  <span class="island"></span>
+  <div class="screen">
+    <span class:list={["monogram", monogramClass]}>{monogram}</span>
+    <div class="bars">
+      <span class="bar bar--1"></span>
+      <span class="bar bar--2"></span>
+      <span class="bar bar--3"></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .phone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 9 / 19;
+    max-width: 100%;
+    padding: 7px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 3px solid var(--line);
+    border-radius: 34px;
+    box-shadow: var(--shadow);
+    container-type: inline-size;
+  }
+
+  .phone--sm {
+    width: 140px;
+  }
+
+  .phone--lg {
+    width: 260px;
+  }
+
+  .island {
+    position: absolute;
+    top: 9%;
+    left: 50%;
+    z-index: 1;
+    width: 32%;
+    height: 4.5%;
+    min-height: 4px;
+    background: var(--line);
+    border-radius: var(--radius-pill);
+    transform: translateX(-50%);
+  }
+
+  .screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8cqi;
+    min-height: 0;
+    border-radius: 27px;
+    background: linear-gradient(
+      135deg,
+      var(--accent),
+      color-mix(in srgb, var(--accent) 70%, black)
+    );
+  }
+
+  .monogram {
+    color: var(--on-accent);
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .monogram--1 {
+    font-size: 46cqi;
+  }
+
+  .monogram--2 {
+    font-size: 34cqi;
+  }
+
+  .monogram--3 {
+    font-size: 24cqi;
+  }
+
+  .bars {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4cqi;
+    width: 100%;
+  }
+
+  .bar {
+    height: 2.8cqi;
+    min-height: 3px;
+    background: #ffffff;
+    border-radius: var(--radius-pill);
+    opacity: 0.35;
+  }
+
+  .bar--1 {
+    width: 60%;
+  }
+
+  .bar--2 {
+    width: 85%;
+  }
+
+  .bar--3 {
+    width: 45%;
+  }
+</style>
