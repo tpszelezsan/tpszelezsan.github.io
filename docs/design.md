@@ -140,3 +140,18 @@ Default durations: 160ms (hover), 220ms (expand), 600ms (reveal). Every animatio
 - Never render `review` fields.
 - Dates come from `src/lib/dates.ts`: `formatMonth('2022-06') → 'Jun 2022'`, `formatRange(start, end)`, `formatDuration(start, end) → '4 yrs 6 mos'` (inclusive months; omit a zero part; singular "yr"/"mo").
 - Kind labels: `full-time → Full-time`, `contract → Contract`, `earlier → Earlier`.
+
+## 9. App visuals (added 19 Dec 2026)
+
+Apps may carry `icon` (store icon, square webp), `screenshots` (`{ src, alt, device: 'phone' | 'tv' }[]`) and `availability` (text for apps without a public listing). Every visual degrades to the monogram design when absent.
+
+- **AppIcon** (`src/components/AppIcon.astro`): props `app`, `size` (px). Renders the icon in a rounded square (radius 22% of size, `--border`, small hard shadow); without an icon it renders the existing accent monogram badge. Used in compact app cards, timeline mini cards and the detail hero.
+- **DeviceMockup**: new optional `screenshot` prop (`Screenshot`). When given, the phone screen shows the image (`object-fit: cover; object-position: top`) instead of the gradient + monogram + faux bars; keep the dynamic island on top. A `device: 'tv'` screenshot is never passed to the phone.
+- **Featured app card**: its DeviceMockup uses the app's first phone screenshot.
+- **Detail hero**: the AppIcon (72px) sits above the name; the DeviceMockup uses the first phone screenshot. When `availability` is set, show it as a pill in the meta row.
+- **Screens section** on the detail page (after "The story"; skipped when there are no screenshots): h2 "Screens". Phone screenshots in a horizontal scroll-snap strip (each 220px wide, 9:19.5, radius 22px, `--border`, hard shadow, `loading="lazy"`), with visible scrollbar hidden and keyboard-scrollable (`tabindex="0"`, `aria-label`). TV screenshots below under an h3 "On the big screen": 16:9 frames, 2 columns (1 on mobile). Clicking any screenshot opens a `<dialog>` lightbox with the full image, its alt text as caption, prev/next buttons, arrow keys, Esc and backdrop click to close; without JS the images are plain links to the file.
+- Images always have `alt`, `width`/`height` or `aspect-ratio` set to avoid layout shift, and `decoding="async"`.
+
+## 10. Timeline years (amended)
+
+The rail year label shows the item's **end** year (items are sorted newest end date first), printed whenever it differs from the previous visible item's end year. The kicker stays "Experience · 2012 → 2026".
