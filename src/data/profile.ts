@@ -55,6 +55,12 @@ export interface Feature {
   body: string;
 }
 
+export interface Screenshot {
+  src: string; // path under public/, e.g. /apps/pocket-casts/phone-1.webp
+  alt: string;
+  device: "phone" | "tv";
+}
+
 export interface App {
   slug: string;
   name: string;
@@ -73,7 +79,10 @@ export interface App {
   tech: string[];
   links: Link[];
   accent: Accent;
-  monogram: string; // 1–2 characters drawn on the device mockup
+  monogram: string; // 1–3 characters drawn on the device mockup when there are no screenshots
+  icon?: string; // store icon under public/
+  screenshots?: Screenshot[];
+  availability?: string; // shown when the app has no public store listing
   featured: boolean;
   review?: string;
 }
@@ -178,7 +187,7 @@ export const experiences: Experience[] = [
       "Buildkite",
       "Claude Code",
     ],
-    apps: ["pocket-casts", "tumblr-tv"],
+    apps: ["pocket-casts", "tumblr"],
     accent: "tomato",
   },
   {
@@ -196,7 +205,7 @@ export const experiences: Experience[] = [
         start: "2025-01",
         end: "2025-06",
         highlights: [
-          "Built a Kotlin Multiplatform + Compose Multiplatform app for Android and iOS for production tracking and operational workflows.",
+          "Built iScanIt, a Kotlin Multiplatform + Compose Multiplatform app for Android and iOS, for Masterprint's production tracking and operational workflows.",
           "Designed the shared KMP business layer: Ktor REST client, Koin dependency injection and MVVM presentation logic.",
           "Built the companion React / TypeScript admin web app (Vite, TanStack Query, Axios) against the same backend.",
         ],
@@ -212,7 +221,7 @@ export const experiences: Experience[] = [
       "Vite",
       "TanStack Query",
     ],
-    apps: ["elastic-wings-tracker"],
+    apps: ["iscanit"],
     accent: "lime",
   },
   {
@@ -230,14 +239,14 @@ export const experiences: Experience[] = [
         start: "2024-07",
         end: "2024-12",
         highlights: [
-          "Integrated the LiveKit (WebRTC) SDK and built the call screen, owning the real-time calling experience end to end.",
+          "Integrated the LiveKit (WebRTC) SDK into Rubin and built the call screen, owning the real-time calling experience end to end.",
           "Built call and message notifications, and contributed to the app’s other screens.",
           "Applied encryption and secure storage patterns (Android Keystore) throughout the client.",
         ],
       },
     ],
     tech: ["Kotlin", "LiveKit", "WebRTC", "Android Keystore", "Notifications"],
-    apps: ["secure-comms"],
+    apps: ["rubin"],
     accent: "violet",
   },
   {
@@ -254,7 +263,7 @@ export const experiences: Experience[] = [
         start: "2023-01",
         end: "2023-08",
         highlights: [
-          "Built features for a secure digital banking app (Kotlin Multiplatform, Android) in a distributed team, including onboarding, KYC verification and transaction certification.",
+          "Built features for Ipoteka Mobile, the digital banking app of Uzbekistan's Ipoteka Bank (Kotlin Multiplatform, Android), in a distributed team, including onboarding, KYC verification and transaction certification.",
           "Applied encryption and secure storage patterns (Android Keystore) to protect banking data.",
           "Built complex Jetpack Compose UIs with Coroutines and Flow, and contributed to CircleCI pipelines and automated testing.",
         ],
@@ -267,7 +276,7 @@ export const experiences: Experience[] = [
       "Android Keystore",
       "CircleCI",
     ],
-    apps: ["banking-app"],
+    apps: ["ipoteka"],
     accent: "sky",
   },
   {
@@ -285,14 +294,14 @@ export const experiences: Experience[] = [
         start: "2021-03",
         end: "2022-12",
         highlights: [
-          "Led development of a Flutter healthcare app handling sensitive patient data and connecting to medical IoT devices over Bluetooth Low Energy.",
+          "Led development of PKU Lab, Aptatek's Flutter healthcare app handling sensitive patient data and connecting to medical IoT devices over Bluetooth Low Energy.",
           "Designed the app architecture with Riverpod and built the CI/CD pipelines.",
           "Worked with product stakeholders to turn health-data workflows into clear, patient-facing UX.",
         ],
       },
     ],
     tech: ["Flutter", "Dart", "Riverpod", "Bluetooth Low Energy", "CI/CD"],
-    apps: ["health-ble"],
+    apps: ["pku-lab"],
     accent: "mint",
   },
   {
@@ -311,9 +320,9 @@ export const experiences: Experience[] = [
         end: "2022-03",
         highlights: [
           "Built React Native apps for consumer and enterprise clients, including a news reader app for NBC.",
-          "Built a React / React Native guest app and back-office platform for a UK luxury resort group.",
+          "Built a React / React Native guest app and back-office platform for Wilderness, a UK luxury resort.",
           "Integrated native SDKs through custom React Native bridges and wrappers.",
-          "Delivered Android apps for phone, tablet and Android TV in the OTT video-streaming space.",
+          "Delivered Android apps for phone, tablet and Android TV in the OTT video-streaming space, including UEFA.tv and Channel 5's My5.",
         ],
       },
     ],
@@ -325,7 +334,7 @@ export const experiences: Experience[] = [
       "Android TV",
       "Native bridges",
     ],
-    apps: ["nbc-news-reader", "resort-guest-app", "ott-streaming"],
+    apps: ["uefa-tv", "my5", "nbc-news-reader", "wilderness"],
     accent: "pink",
   },
   {
@@ -502,6 +511,25 @@ export const apps: App[] = [
     links: [{ label: "casesdental.com", url: "https://casesdental.com" }],
     accent: "mint",
     monogram: "c.",
+    icon: "/apps/cases/icon.webp",
+    screenshots: [
+      { src: "/apps/cases/phone-1.webp", alt: "CASES home", device: "phone" },
+      {
+        src: "/apps/cases/phone-2.webp",
+        alt: "CASES Library search",
+        device: "phone",
+      },
+      {
+        src: "/apps/cases/phone-3.webp",
+        alt: "A published case",
+        device: "phone",
+      },
+      {
+        src: "/apps/cases/phone-4.webp",
+        alt: "A creator profile",
+        device: "phone",
+      },
+    ],
     featured: true,
   },
   {
@@ -564,39 +592,77 @@ export const apps: App[] = [
     ],
     accent: "tomato",
     monogram: "PC",
+    icon: "/apps/pocket-casts/icon.webp",
+    screenshots: [
+      {
+        src: "/apps/pocket-casts/phone-1.webp",
+        alt: "Pocket Casts player",
+        device: "phone",
+      },
+      {
+        src: "/apps/pocket-casts/phone-2.webp",
+        alt: "Podcast folders",
+        device: "phone",
+      },
+      {
+        src: "/apps/pocket-casts/phone-3.webp",
+        alt: "Playlists",
+        device: "phone",
+      },
+      {
+        src: "/apps/pocket-casts/phone-4.webp",
+        alt: "Up Next queue",
+        device: "phone",
+      },
+      {
+        src: "/apps/pocket-casts/phone-5.webp",
+        alt: "Episode details",
+        device: "phone",
+      },
+      {
+        src: "/apps/pocket-casts/tv-1.webp",
+        alt: "Pocket Casts on Android TV, screen 1",
+        device: "tv",
+      },
+    ],
     featured: true,
   },
   {
-    slug: "tumblr-tv",
-    name: "Tumblr TV",
-    tagline: "An endless, vertical video & GIF feed.",
+    slug: "tumblr",
+    name: "Tumblr",
+    tagline: "Where Tumblr TV, its vertical video & GIF feed, was born.",
     experienceId: "automattic",
     client: "Automattic",
     period: "2022 – 2025",
     platforms: ["Android"],
     role: "Senior Android Engineer",
     summary:
-      "A performance-sensitive, vertically scrolling video and GIF feed that launched to all Tumblr users in January 2025 as a default tab.",
+      "The Tumblr Android app, serving millions of users. My headline project was Tumblr TV, a performance-sensitive, vertically scrolling video and GIF feed that launched to all users in January 2025 as a default tab.",
     context:
-      "Tumblr serves millions of users from a large, multi-team Kotlin codebase. Tumblr TV had to feel instant while mixing video and GIFs in one full-screen feed.",
+      "Tumblr is a large, long-lived, multi-team Kotlin codebase. Alongside feature work I helped modernise it: Compose, Coroutines and Gradle modularisation.",
     built: [
-      "The Tumblr TV feed: a performance-sensitive, full-screen vertical feed of video and GIFs.",
+      "Tumblr TV: a performance-sensitive, full-screen vertical feed of video and GIFs, shipped as a default tab.",
       "Pixel-perfect Compose screens and animations, and XML-to-Compose migrations.",
+      "Google Play Billing in-app purchases, localisation, and Custom Tabs session handover to web flows.",
       "Contributions to Gradle modularisation and the RxJava → Coroutines migration.",
       "In-app camera work on the Camera2 APIs.",
     ],
     features: [
       {
-        title: "Vertical feed",
-        body: "Swipe through video and GIFs in a full-screen pager.",
+        title: "Tumblr TV",
+        body: "Swipe through video and GIFs in a full-screen vertical feed.",
       },
       {
         title: "Default tab",
         body: "Shipped to everyone as a first-class tab in January 2025.",
       },
+      {
+        title: "Compose everywhere",
+        body: "New screens and animations built in Jetpack Compose.",
+      },
     ],
     stats: [
-      { value: "Jan 2025", label: "launched to all users" },
+      { value: "Jan 2025", label: "Tumblr TV launched to all users" },
       { value: "Millions", label: "of Tumblr users" },
     ],
     tech: [
@@ -604,7 +670,8 @@ export const apps: App[] = [
       "Jetpack Compose",
       "ExoPlayer",
       "Coroutines & Flow",
-      "MVVM",
+      "Camera2",
+      "Play Billing",
       "Gradle modules",
     ],
     links: [
@@ -614,20 +681,265 @@ export const apps: App[] = [
       },
     ],
     accent: "sky",
-    monogram: "TV",
+    monogram: "t",
+    icon: "/apps/tumblr/icon.webp",
+    screenshots: [
+      {
+        src: "/apps/tumblr/phone-1.webp",
+        alt: "Tumblr dashboard",
+        device: "phone",
+      },
+      {
+        src: "/apps/tumblr/phone-2.webp",
+        alt: "Create, reblog, connect",
+        device: "phone",
+      },
+      {
+        src: "/apps/tumblr/phone-3.webp",
+        alt: "Express yourself",
+        device: "phone",
+      },
+      {
+        src: "/apps/tumblr/phone-4.webp",
+        alt: "Feed your inspiration",
+        device: "phone",
+      },
+      {
+        src: "/apps/tumblr/phone-5.webp",
+        alt: "The internet begins here",
+        device: "phone",
+      },
+      {
+        src: "/apps/tumblr/phone-6.webp",
+        alt: "Join the community",
+        device: "phone",
+      },
+    ],
     featured: true,
   },
   {
-    slug: "elastic-wings-tracker",
-    name: "Production Tracker",
-    tagline: "One Kotlin codebase for Android and iOS, plus a React admin.",
+    slug: "uefa-tv",
+    name: "UEFA.tv",
+    tagline: "Always football, always on: phone, tablet and the big screen.",
+    experienceId: "uic-digital",
+    client: "UEFA (via UIC Digital)",
+    period: "2019 – 2022",
+    platforms: ["Android", "Tablet", "Android TV"],
+    role: "Senior Mobile Engineer",
+    summary:
+      "UEFA's free streaming service for highlights, archive matches, documentaries and live games, on Android phones, tablets and Android TV.",
+    context:
+      "An OTT video app shipping to three Android form factors, each with its own navigation model, from touch to the D-pad.",
+    built: [
+      "Android phone, tablet and Android TV experiences for the OTT video-streaming service.",
+      "Video playback and lean-back TV navigation.",
+    ],
+    features: [
+      {
+        title: "Big screen",
+        body: "A lean-back Android TV app driven by the remote.",
+      },
+      {
+        title: "On the go",
+        body: "Phone and tablet apps for highlights and classic matches.",
+      },
+    ],
+    stats: [{ value: "3", label: "Android form factors" }],
+    tech: ["Kotlin", "ExoPlayer", "Android TV / Leanback"],
+    links: [
+      {
+        label: "Google Play",
+        url: "https://play.google.com/store/apps/details?id=com.uefa.uefatv",
+      },
+    ],
+    accent: "violet",
+    monogram: "U",
+    icon: "/apps/uefa-tv/icon.webp",
+    screenshots: [
+      {
+        src: "/apps/uefa-tv/phone-1.webp",
+        alt: "UEFA.tv home",
+        device: "phone",
+      },
+      {
+        src: "/apps/uefa-tv/phone-2.webp",
+        alt: "Competition highlights",
+        device: "phone",
+      },
+      {
+        src: "/apps/uefa-tv/phone-3.webp",
+        alt: "Match of the week",
+        device: "phone",
+      },
+      {
+        src: "/apps/uefa-tv/phone-4.webp",
+        alt: "Classic archive footage",
+        device: "phone",
+      },
+      {
+        src: "/apps/uefa-tv/tv-1.webp",
+        alt: "UEFA.tv on Android TV, screen 1",
+        device: "tv",
+      },
+      {
+        src: "/apps/uefa-tv/tv-2.webp",
+        alt: "UEFA.tv on Android TV, screen 2",
+        device: "tv",
+      },
+      {
+        src: "/apps/uefa-tv/tv-3.webp",
+        alt: "UEFA.tv on Android TV, screen 3",
+        device: "tv",
+      },
+    ],
+    featured: true,
+  },
+  {
+    slug: "my5",
+    name: "My5",
+    tagline: "Channel 5's streaming app, live and on demand.",
+    experienceId: "uic-digital",
+    client: "Channel 5 (via UIC Digital)",
+    period: "2019 – 2022",
+    platforms: ["Android", "Tablet", "Android TV"],
+    role: "Senior Mobile Engineer",
+    summary:
+      "The UK broadcaster Channel 5's streaming app: live TV and thousands of shows on demand, on Android phones, tablets and Android TV.",
+    context:
+      "A UK-only OTT service that has to feel at home on a phone in your hand and on the TV across the room.",
+    built: [
+      "Android phone, tablet and Android TV experiences for the OTT video-streaming service.",
+      "Video playback and lean-back TV navigation.",
+    ],
+    features: [
+      {
+        title: "Live & on demand",
+        body: "Live channels next to a deep catalogue of box sets.",
+      },
+      {
+        title: "Every screen",
+        body: "Phone, tablet and Android TV from one product.",
+      },
+    ],
+    stats: [],
+    tech: ["Kotlin", "ExoPlayer", "Android TV / Leanback"],
+    links: [
+      {
+        label: "Google Play",
+        url: "https://play.google.com/store/apps/details?id=com.channel5.my5",
+      },
+    ],
+    accent: "sun",
+    monogram: "5",
+    icon: "/apps/my5/icon.webp",
+    screenshots: [
+      { src: "/apps/my5/phone-1.webp", alt: "It's all on 5", device: "phone" },
+      {
+        src: "/apps/my5/phone-2.webp",
+        alt: "Personalised home",
+        device: "phone",
+      },
+      {
+        src: "/apps/my5/phone-3.webp",
+        alt: "Live TV and extra channels",
+        device: "phone",
+      },
+      { src: "/apps/my5/phone-4.webp", alt: "Kids shows", device: "phone" },
+      {
+        src: "/apps/my5/phone-5.webp",
+        alt: "Shows and movies",
+        device: "phone",
+      },
+      {
+        src: "/apps/my5/phone-6.webp",
+        alt: "Drama and true crime",
+        device: "phone",
+      },
+    ],
+    featured: true,
+  },
+  {
+    slug: "ipoteka",
+    name: "Ipoteka Mobile",
+    tagline: "Digital banking for Ipoteka Bank, Uzbekistan.",
+    experienceId: "finshape",
+    client: "Ipoteka Bank (via Finshape)",
+    period: "2023",
+    platforms: ["Android"],
+    role: "Senior Android Engineer",
+    summary:
+      "The mobile banking app of Ipoteka Bank in Uzbekistan, built by Finshape with Kotlin Multiplatform: cards, transfers, payments, deposits and loans.",
+    context:
+      "A distributed team building a secure banking client where security reviews gate every release.",
+    built: [
+      "Onboarding, KYC verification and transaction certification flows.",
+      "Keystore-backed encryption and secure storage for banking data.",
+      "Complex Compose UIs, CircleCI pipelines and automated tests.",
+    ],
+    features: [
+      { title: "KYC", body: "Identity verification built into onboarding." },
+      {
+        title: "Certification",
+        body: "Strong confirmation for sensitive transactions.",
+      },
+    ],
+    stats: [],
+    tech: [
+      "Kotlin Multiplatform",
+      "Jetpack Compose",
+      "Coroutines & Flow",
+      "Android Keystore",
+      "CircleCI",
+    ],
+    links: [
+      {
+        label: "Google Play",
+        url: "https://play.google.com/store/apps/details?id=com.IpotekaMobile.v2",
+      },
+      {
+        label: "App Store",
+        url: "https://apps.apple.com/app/id6502378970",
+      },
+    ],
+    accent: "lime",
+    monogram: "IB",
+    icon: "/apps/ipoteka/icon.webp",
+    screenshots: [
+      {
+        src: "/apps/ipoteka/phone-1.webp",
+        alt: "Quick microloans",
+        device: "phone",
+      },
+      {
+        src: "/apps/ipoteka/phone-2.webp",
+        alt: "Free transfers",
+        device: "phone",
+      },
+      {
+        src: "/apps/ipoteka/phone-3.webp",
+        alt: "Payment services",
+        device: "phone",
+      },
+      {
+        src: "/apps/ipoteka/phone-4.webp",
+        alt: "Transfers to relatives",
+        device: "phone",
+      },
+      { src: "/apps/ipoteka/phone-5.webp", alt: "Deposits", device: "phone" },
+    ],
+    featured: true,
+  },
+  {
+    slug: "iscanit",
+    name: "iScanIt",
+    tagline: "Production tracking for Masterprint, one Kotlin codebase.",
     experienceId: "elastic-wings",
-    client: "Elastic Wings",
+    client: "Masterprint (via Elastic Wings)",
     period: "2025",
     platforms: ["Android", "iOS", "Web"],
     role: "Senior Full-Stack Engineer",
     summary:
-      "A Kotlin Multiplatform app for production tracking and operational workflows, with a companion React admin web app.",
+      "iScanIt is a Kotlin Multiplatform app for Masterprint's production tracking and operational workflows, with a companion React admin web app.",
     context:
       "The client needed the same workflows on Android and iOS without two codebases, and an admin console for the office.",
     built: [
@@ -661,12 +973,13 @@ export const apps: App[] = [
     ],
     links: [],
     accent: "lime",
-    monogram: "EW",
-    featured: true,
+    monogram: "iS",
+    availability: "Built for Masterprint; not publicly listed",
+    featured: false,
   },
   {
-    slug: "secure-comms",
-    name: "Secure Comms",
+    slug: "rubin",
+    name: "Rubin",
     tagline: "Encrypted voice & text for a government body.",
     experienceId: "cybersolutions",
     client: "CyberSolutions",
@@ -674,7 +987,7 @@ export const apps: App[] = [
     platforms: ["Android"],
     role: "Senior Android Engineer",
     summary:
-      "A secure voice and text chat client used by a Hungarian government body, with real-time calls on LiveKit.",
+      "Rubin is a secure voice and text chat client used by a Hungarian government body, with real-time calls on LiveKit.",
     context:
       "Security came first: every screen had to respect strict data-protection rules.",
     built: [
@@ -696,58 +1009,21 @@ export const apps: App[] = [
     tech: ["Kotlin", "LiveKit", "WebRTC", "Android Keystore"],
     links: [],
     accent: "violet",
-    monogram: "SC",
+    monogram: "R",
+    availability: "Government contract under NDA; not publicly distributed",
     featured: false,
   },
   {
-    slug: "banking-app",
-    name: "Digital Banking",
-    tagline: "Onboarding, KYC and secure transactions.",
-    experienceId: "finshape",
-    client: "Finshape",
-    period: "2023",
-    platforms: ["Android"],
-    role: "Senior Android Engineer",
-    summary:
-      "Features for a secure digital banking app built with Kotlin Multiplatform.",
-    context:
-      "A distributed team building a white-label banking client where security reviews gate every release.",
-    built: [
-      "Onboarding, KYC verification and transaction certification flows.",
-      "Keystore-backed encryption and secure storage for banking data.",
-      "Complex Compose UIs, CircleCI pipelines and automated tests.",
-    ],
-    features: [
-      { title: "KYC", body: "Identity verification built into onboarding." },
-      {
-        title: "Certification",
-        body: "Strong confirmation for sensitive transactions.",
-      },
-    ],
-    stats: [],
-    tech: [
-      "Kotlin Multiplatform",
-      "Jetpack Compose",
-      "Coroutines & Flow",
-      "Android Keystore",
-      "CircleCI",
-    ],
-    links: [],
-    accent: "sky",
-    monogram: "FS",
-    featured: false,
-  },
-  {
-    slug: "health-ble",
-    name: "Connected Health",
-    tagline: "Medical IoT devices, talking over Bluetooth.",
+    slug: "pku-lab",
+    name: "PKU Lab",
+    tagline: "Home phenylalanine testing for people with PKU, by Aptatek.",
     experienceId: "screamingbox",
-    client: "ScreamingBox",
+    client: "Aptatek (via ScreamingBox)",
     period: "2021 – 2022",
     platforms: ["Android", "iOS"],
     role: "Lead Flutter Engineer",
     summary:
-      "A Flutter healthcare app collecting patient data from medical IoT devices over Bluetooth Low Energy.",
+      "PKU Lab is Aptatek's Flutter app for people with phenylketonuria (PKU), collecting results from a medical IoT test device over Bluetooth Low Energy.",
     context:
       "Patients needed a calm, simple app; the devices needed reliable BLE connections and careful data handling.",
     built: [
@@ -766,7 +1042,8 @@ export const apps: App[] = [
     tech: ["Flutter", "Dart", "Riverpod", "Bluetooth Low Energy", "CI/CD"],
     links: [],
     accent: "mint",
-    monogram: "H+",
+    monogram: "PKU",
+    availability: "Investigational medical device; not publicly listed",
     featured: false,
   },
   {
@@ -800,11 +1077,11 @@ export const apps: App[] = [
     featured: false,
   },
   {
-    slug: "resort-guest-app",
-    name: "Luxury Resort Guest App",
-    tagline: "Guest app & back office for a UK resort group.",
+    slug: "wilderness",
+    name: "Wilderness Resort",
+    tagline: "Guest app & back office for a UK luxury resort.",
     experienceId: "uic-digital",
-    client: "UK luxury resort group (via UIC Digital)",
+    client: "Wilderness (via UIC Digital)",
     period: "2019 – 2022",
     platforms: ["Android", "iOS", "Web"],
     role: "Senior Mobile Engineer",
@@ -818,31 +1095,8 @@ export const apps: App[] = [
     tech: ["React Native", "React", "TypeScript"],
     links: [],
     accent: "sun",
-    monogram: "R",
-    featured: false,
-  },
-  {
-    slug: "ott-streaming",
-    name: "OTT Streaming Apps",
-    tagline: "Video streaming on phone, tablet and TV.",
-    experienceId: "uic-digital",
-    period: "2019 – 2022",
-    platforms: ["Android", "Tablet", "Android TV"],
-    role: "Senior Mobile Engineer",
-    summary:
-      "Android apps for phone, tablet and Android TV in the OTT video-streaming space.",
-    context:
-      "One product, three form factors, each with its own navigation model, from touch to D-pad.",
-    built: [
-      "Phone, tablet and Android TV experiences.",
-      "Video playback and lean-back navigation.",
-    ],
-    features: [],
-    stats: [],
-    tech: ["Kotlin", "ExoPlayer", "Android TV / Leanback"],
-    links: [],
-    accent: "orange",
-    monogram: "▶",
+    monogram: "W",
+    availability: "Private guest app; not publicly listed",
     featured: false,
   },
   {
@@ -921,6 +1175,7 @@ export const apps: App[] = [
     links: [],
     accent: "sky",
     monogram: "RTC",
+    availability: "Internal SDK",
     featured: false,
   },
 ];
